@@ -106,16 +106,46 @@ def marker_color(name, desc):
     return "cadetblue"
 
 # Build map centred on Port Phillip Bay
+# Base layer: ESRI Ocean basemap — colourful nautical-style chart
 m = folium.Map(
     location=[-37.93, 144.93],
     zoom_start=11,
-    tiles="CartoDB positron"
+    tiles=None,
 )
 
-# Add tile layer options
-folium.TileLayer("OpenStreetMap", name="OpenStreetMap").add_to(m)
-folium.TileLayer("CartoDB dark_matter", name="Dark").add_to(m)
-folium.LayerControl().add_to(m)
+# ESRI Ocean (colourful nautical basemap — depth shading, reefs, soundings style)
+folium.TileLayer(
+    tiles="https://services.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}",
+    attr="ESRI Ocean Basemap",
+    name="🌊 ESRI Ocean (default)",
+    overlay=False,
+    control=True,
+).add_to(m)
+
+# OpenSeaMap overlay — adds nautical symbols, buoys, depth contours on top
+folium.TileLayer(
+    tiles="https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png",
+    attr="OpenSeaMap contributors",
+    name="⚓ OpenSeaMap Overlay",
+    overlay=True,
+    control=True,
+    opacity=0.9,
+).add_to(m)
+
+# ESRI Ocean Reference (labels on top of the ocean base)
+folium.TileLayer(
+    tiles="https://services.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}",
+    attr="ESRI Ocean Reference",
+    name="🗺️ ESRI Ocean Labels",
+    overlay=True,
+    control=True,
+    opacity=1.0,
+).add_to(m)
+
+# Alternative: OpenStreetMap for comparison
+folium.TileLayer("OpenStreetMap", name="OpenStreetMap", overlay=False, control=True).add_to(m)
+
+folium.LayerControl(collapsed=False).add_to(m)
 
 for name, desc, lat, lon in filtered:
     color = marker_color(name, desc)
